@@ -1894,6 +1894,48 @@ button {
 }
 
 /* ==========================================================================
+   Proteção de Fotografias (Download, Arraste, Toque Longo e Impressão)
+   ========================================================================== */
+
+.hero-slide img,
+.about-media img,
+.specialty-thumb img,
+.event-card-cover img,
+.photo-card img,
+.lightbox-figure img {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  pointer-events: none;
+}
+
+.photo-card,
+.lightbox-figure {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.lightbox.is-privacy-blur .lightbox-figure img {
+  filter: blur(22px);
+  transition: filter 0.15s ease;
+}
+
+@media print {
+  .hero-slides,
+  .about-media,
+  .specialty-thumb,
+  .event-card-cover,
+  .featured-grid,
+  .masonry-grid,
+  .lightbox {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
    Redução de Movimento (Acessibilidade)
    ========================================================================== */
 

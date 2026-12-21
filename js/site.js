@@ -598,6 +598,59 @@
     return modal;
   }
 
+  function initPhotoProtection() {
+    var protectedSelector =
+      'img, .photo-card, .lightbox-figure, .hero-slides, .about-media, .specialty-thumb, .event-card-cover';
+
+    document.addEventListener('contextmenu', function (event) {
+      if (event.target && event.target.closest && event.target.closest(protectedSelector)) {
+        event.preventDefault();
+      }
+    });
+
+    document.addEventListener('dragstart', function (event) {
+      if (event.target && event.target.tagName === 'IMG') {
+        event.preventDefault();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      var key = (event.key || '').toLowerCase();
+      var hasModifier = event.ctrlKey || event.metaKey;
+
+      if (key === 'printscreen') {
+        var lb = document.getElementById('lightbox');
+        if (lb && lb.classList.contains('open')) {
+          lb.classList.add('is-privacy-blur');
+          setTimeout(function () {
+            lb.classList.remove('is-privacy-blur');
+          }, 1200);
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText('').catch(function () {});
+        }
+      }
+
+      if (hasModifier && (key === 's' || key === 'p' || key === 'u')) {
+        event.preventDefault();
+      }
+    });
+
+    window.addEventListener('blur', function () {
+      var lb = document.getElementById('lightbox');
+      if (lb && lb.classList.contains('open')) {
+        lb.classList.add('is-privacy-blur');
+      }
+    });
+
+    window.addEventListener('focus', function () {
+      var lb = document.getElementById('lightbox');
+      if (lb) {
+        lb.classList.remove('is-privacy-blur');
+      }
+    });
+  }
+
   window.DoisZUI = {
     createPictureElement: createPictureElement,
     formatDatePtBr: formatDatePtBr,
@@ -609,6 +662,7 @@
     initMobileMenu();
     initFileProtocolLinks();
     initServiceWorker();
+    initPhotoProtection();
     window.DoisZUI.lightbox = createLightbox();
     createQuoteModal();
   });
