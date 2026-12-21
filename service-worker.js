@@ -1,15 +1,25 @@
-const CACHE_NAME = 'dois-z-pwa-v1';
+const CACHE_NAME = 'dois-z-pwa-v4';
 const APP_SHELL = [
-  '/',
-  '/links/',
-  '/assets/pwa-icon-192.png',
-  '/assets/pwa-icon-512.png'
+  './',
+  './portfolio/',
+  './links/',
+  './css/styles.css',
+  './data/portfolio-data.js',
+  './js/analytics.js',
+  './js/site.js',
+  './js/home.js',
+  './js/portfolio.js',
+  './assets/logo-doisz-transparent.png',
+  './assets/logo-doisz.png',
+  './assets/pwa-icon-192.png',
+  './assets/pwa-icon-512.png'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', event => {
@@ -18,7 +28,7 @@ self.addEventListener('activate', event => {
       cacheNames
         .filter(cacheName => cacheName.startsWith('dois-z-') && cacheName !== CACHE_NAME)
         .map(cacheName => caches.delete(cacheName))
-    ))
+    )).then(() => self.clients.claim())
   );
 });
 
@@ -28,6 +38,14 @@ self.addEventListener('fetch', event => {
   }
 
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request)
+      .then(response => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

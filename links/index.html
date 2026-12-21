@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Dois Z Fotografias | Links Oficiais</title>
   
   <!-- SEO & Metatags -->
@@ -22,7 +22,7 @@
   <meta name="theme-color" content="#f7f2ef" id="theme-meta-color">
 
   <!-- Progressive Web App -->
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="../manifest.json">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="../assets/logo-doisz.png">
@@ -950,6 +950,40 @@
       <h2 class="section-title">Redes Sociais & Portfólio</h2>
       
       <div class="links-list">
+        <!-- Portfólio Oficial -->
+        <a href="../portfolio/" class="link-card">
+          <div class="card-icon-box">
+            <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+          </div>
+          <div class="card-content">
+            <div class="card-header-row">
+              <span class="card-title">Portfólio Oficial</span>
+              <span class="card-badge badge-gold">Novo</span>
+            </div>
+            <span class="card-subtitle">Galeria selecionada de esportes, corporativo, casamentos e eventos</span>
+          </div>
+          <div class="card-arrow">
+            <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+          </div>
+        </a>
+
+        <!-- Site Oficial -->
+        <a href="../" class="link-card">
+          <div class="card-icon-box">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          </div>
+          <div class="card-content">
+            <div class="card-header-row">
+              <span class="card-title">Site Oficial Dois Z</span>
+              <span class="card-badge">Início</span>
+            </div>
+            <span class="card-subtitle">Conheça nosso trabalho, especialidades e solicite orçamento</span>
+          </div>
+          <div class="card-arrow">
+            <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+          </div>
+        </a>
+
         <!-- Instagram Dois Z Fotografias -->
         <a href="https://www.instagram.com/doiszfotografias" target="_blank" rel="noopener" class="link-card">
           <img src="../assets/insta-doisz.jpg" alt="@doiszfotografias" class="card-thumb" onerror="this.src='https://ugc.production.linktr.ee/07c45960-e3bf-44d4-8868-d5b8f17c3b90_682620244-18323120008252515-2277005292307051688-n.jpeg'">
@@ -1023,6 +1057,7 @@
             Nossos ensaios são personalizados (externos ou estúdio). Converse conosco pelo WhatsApp para definirmos referências, estilo, locais e datas ideais.
           </div>
         </div>
+      </div>
     </section>
 
     <!-- Rodapé -->
@@ -1201,7 +1236,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js').catch(error => {
+        navigator.serviceWorker.register('../service-worker.js').catch(error => {
           console.error('Falha ao registrar o service worker:', error);
         });
       });
@@ -1252,20 +1287,38 @@
         referrer:           document.referrer || '(none)'
       });
 
-      // ── 3. Rastreia clique em cada card ───────────────────────────────────
+      // ── 3. Rastreia clique em cada card (sem duplicidade) ───────────────────
       document.querySelectorAll('a.link-card').forEach(function (card) {
         card.addEventListener('click', function () {
           const title = card.querySelector('.card-title');
           const label = title ? title.textContent.trim() : card.getAttribute('href');
+          const href = card.getAttribute('href') || '';
+
           gtag('event', 'link_click', {
             event_category: 'links_page',
             event_label:    label,
-            link_url:       card.getAttribute('href'),
+            link_url:       href,
             canal_origem:   canal,
             utm_source:     sourceLabel,
             utm_medium:     utmMedium,
             utm_campaign:   utmCampaign
           });
+
+          if (/api\.whatsapp\.com|wa\.me/i.test(href)) {
+            gtag('event', 'whatsapp_click', { location: 'links_page', label: label, link_url: href });
+            gtag('event', 'contact_click', { channel: 'whatsapp', location: 'links_page', label: label });
+          } else if (/instagram\.com/i.test(href)) {
+            gtag('event', 'instagram_click', { location: 'links_page', label: label, link_url: href });
+            gtag('event', 'external_link_click', { location: 'links_page', link_label: label, link_url: href });
+          } else if (href.indexOf('mailto:') === 0 || href.indexOf('tel:') === 0) {
+            gtag('event', 'contact_click', {
+              channel: href.indexOf('mailto:') === 0 ? 'email' : 'phone',
+              location: 'links_page',
+              label: label
+            });
+          } else if (/^https?:\/\//i.test(href)) {
+            gtag('event', 'external_link_click', { location: 'links_page', link_label: label, link_url: href });
+          }
         });
       });
     })();
