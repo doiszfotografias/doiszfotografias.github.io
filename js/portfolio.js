@@ -2,17 +2,19 @@
  * Dois Z Fotografias — Controlador da Página /portfolio
  *
  * Responsável por:
- * - Filtros por categoria (adaptáveis via portfolio-data.js)
+ * - Filtros por categoria e subcategoria (padrão "Todos")
  * - Agrupamento e filtragem por evento (nome, data, local, categoria)
  * - Grade Masonry responsiva respeitando a proporção original de cada fotografia
- * - Sincronização de URL (?categoria= & ?evento=)
- * - Rastreamento GA4 (portfolio_category_select, portfolio_event_select)
+ * - Exibição exclusiva de local e data nas fotografias (sem títulos/descrições)
+ * - Sincronização de URL (?categoria= & ?subcategoria= & ?evento=)
+ * - Rastreamento GA4 (portfolio_category_select, portfolio_subcategory_select, portfolio_event_select)
  */
 (function (window, document) {
   'use strict';
 
   var state = {
     category: 'todos',
+    subcategory: 'todos',
     eventId: '',
     lastColumnCount: 0
   };
@@ -31,15 +33,30 @@
     return 1;
   }
 
+  function getCategoryObject(catId) {
+    return window.DoisZPortfolio.categories.find(function (c) {
+      return c.id === catId;
+    }) || null;
+  }
+
   function readQueryParams() {
     var params = new URLSearchParams(window.location.search);
     var cat = params.get('categoria') || 'todos';
+    var sub = params.get('subcategoria') || 'todos';
     var ev = params.get('evento') || '';
 
-    var validCategory = window.DoisZPortfolio.categories.some(function (c) {
-      return c.id === cat;
-    });
-    state.category = validCategory ? cat : 'todos';
+    var catObj = getCategoryObject(cat);
+    state.category = catObj ? cat : 'todos';
+
+    if (catObj && Array.isArray(catObj.subcategories)) {
+      var validSub = catObj.subcategories.some(function (s) {
+        return s.id === sub;
+      });
+      state.subcategory = validSub ? sub : 'todos';
+    } else {
+      state.subcategory = 'todos';
+    }
+
     state.eventId = window.DoisZPortfolio.getEventById(ev) ? ev : '';
   }
 
@@ -50,6 +67,11 @@
       url.searchParams.set('categoria', state.category);
     } else {
       url.searchParams.delete('categoria');
+    }
+    if (state.subcategory && state.subcategory !== 'todos') {
+      url.searchParams.set('subcategoria', state.subcategory);
+    } else {
+      url.searchParams.delete('subcategoria');
     }
     if (state.eventId) {
       url.searchParams.set('evento', state.eventId);
@@ -96,6 +118,7 @@
 
       btn.addEventListener('click', function () {
         state.category = cat.id;
+        state.subcategory = 'todos';
         state.eventId = '';
         syncUrl();
         updateAll();
@@ -107,6 +130,54 @@
       });
 
       bar.appendChild(btn);
+    });
+  }
+
+  function renderSubcategoryFilters() {
+    var subBar = document.getElementById('subcategory-filters');
+    if (!subBar) return;
+
+    subBar.innerHTML = '';
+    var catObj = getCategoryObject(state.category);
+
+    if (state.eventId || !catObj || !Array.isArray(catObj.subcategories) || !catObj.subcategories.length) {
+      subBar.hidden = true;
+      return;
+    }
+
+    subBar.hidden = false;
+
+    catObj.subcategories.forEach(function (sub) {
+      var count = window.DoisZPortfolio.getSubcategoryCount(catObj.id, sub.id);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'filter-chip is-sub';
+      btn.setAttribute('data-subcategory', sub.id);
+      btn.setAttribute('aria-pressed', state.subcategory === sub.id ? 'true' : 'false');
+
+      var labelSpan = document.createElement('span');
+      labelSpan.textContent = sub.label;
+
+      var countSpan = document.createElement('span');
+      countSpan.className = 'filter-count';
+      countSpan.textContent = '(' + count + ')';
+
+      btn.appendChild(labelSpan);
+      btn.appendChild(countSpan);
+
+      btn.addEventListener('click', function () {
+        state.subcategory = sub.id;
+        syncUrl();
+        updateAll();
+        track('portfolio_subcategory_select', {
+          category_id: catObj.id,
+          subcategory_id: sub.id,
+          subcategory_name: sub.label,
+          results_count: count
+        });
+      });
+
+      subBar.appendChild(btn);
     });
   }
 
@@ -162,6 +233,7 @@
         } else {
           state.eventId = ev.id;
           state.category = 'todos';
+          state.subcategory = 'todos';
           track('portfolio_event_select', {
             event_id: ev.id,
             event_name: ev.title,
@@ -266,6 +338,7 @@
     clearBtn.addEventListener('click', function () {
       state.eventId = '';
       state.category = 'todos';
+      state.subcategory = 'todos';
       syncUrl();
       updateAll();
     });
@@ -283,6 +356,7 @@
 
     var photos = window.DoisZPortfolio.filterPhotos({
       category: state.eventId ? 'todos' : state.category,
+      subcategory: state.eventId ? 'todos' : state.subcategory,
       eventId: state.eventId
     });
 
@@ -291,11 +365,16 @@
         var ev = window.DoisZPortfolio.getEventById(state.eventId);
         summaryEl.textContent = photos.length + ' fotografias em ' + (ev ? ev.title : 'evento selecionado');
       } else {
-        var catObj = window.DoisZPortfolio.categories.find(function (c) {
-          return c.id === state.category;
-        });
-        summaryEl.textContent =
-          photos.length + ' fotografias' + (catObj && catObj.id !== 'todos' ? ' em ' + catObj.label : '');
+        var catObj = getCategoryObject(state.category);
+        var labelText = photos.length + ' fotografias';
+        if (catObj && catObj.id !== 'todos') {
+          labelText += ' em ' + catObj.label;
+          if (state.subcategory !== 'todos' && Array.isArray(catObj.subcategories)) {
+            var subObj = catObj.subcategories.find(function (s) { return s.id === state.subcategory; });
+            if (subObj) labelText += ' — ' + subObj.label;
+          }
+        }
+        summaryEl.textContent = labelText;
       }
     }
 
@@ -326,7 +405,6 @@
       var h = media.thumbHeight || media.height || 2;
       var aspectRatio = w + ' / ' + h;
 
-      // Escolhe a coluna mais baixa mantendo o fluxo equilibrado da esquerda para a direita
       var targetColIdx = 0;
       for (var c = 1; c < colCount; c++) {
         if (colHeights[c] < colHeights[targetColIdx]) {
@@ -335,11 +413,14 @@
       }
       colHeights[targetColIdx] += h / w;
 
+      var locText = photo.location || '';
+      var dateText = photo.date ? window.DoisZUI.formatDatePtBr(photo.date) : '';
+
       var card = document.createElement('button');
       card.type = 'button';
       card.className = 'photo-card';
       card.style.aspectRatio = aspectRatio;
-      card.setAttribute('aria-label', 'Ampliar fotografia: ' + photo.title + ' (' + photo.eventName + ')');
+      card.setAttribute('aria-label', 'Ampliar fotografia: ' + locText + (dateText ? ' (' + dateText + ')' : ''));
 
       card.appendChild(
         window.DoisZUI.createPictureElement(photo, {
@@ -353,14 +434,14 @@
 
       var meta = document.createElement('span');
       meta.className = 'photo-card-meta';
-      meta.textContent = photo.eventName;
+      meta.textContent = locText;
 
-      var title = document.createElement('h3');
-      title.className = 'photo-card-title';
-      title.textContent = photo.title;
+      var dateEl = document.createElement('span');
+      dateEl.className = 'photo-card-date';
+      dateEl.textContent = dateText;
 
       overlay.appendChild(meta);
-      overlay.appendChild(title);
+      overlay.appendChild(dateEl);
       card.appendChild(overlay);
 
       card.addEventListener('click', function () {
@@ -375,6 +456,7 @@
 
   function updateAll() {
     renderCategoryFilters();
+    renderSubcategoryFilters();
     renderEventsStrip();
     renderActiveEventBanner();
     renderMasonryGallery();
@@ -391,6 +473,7 @@
     if (resetEmptyBtn) {
       resetEmptyBtn.addEventListener('click', function () {
         state.category = 'todos';
+        state.subcategory = 'todos';
         state.eventId = '';
         syncUrl();
         updateAll();

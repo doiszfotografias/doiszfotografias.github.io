@@ -89,7 +89,7 @@
       var card = document.createElement('button');
       card.type = 'button';
       card.className = 'photo-card featured-card' + (isWide ? ' is-wide' : '');
-      card.setAttribute('aria-label', 'Ampliar fotografia: ' + photo.title + ' — ' + photo.eventName);
+      card.setAttribute('aria-label', 'Ampliar fotografia: ' + (photo.location || '') + (photo.date ? ' — ' + window.DoisZUI.formatDatePtBr(photo.date) : ''));
 
       card.appendChild(window.DoisZUI.createPictureElement(photo, { size: 'thumb' }));
 
@@ -98,14 +98,14 @@
 
       var meta = document.createElement('span');
       meta.className = 'photo-card-meta';
-      meta.textContent = photo.eventName;
+      meta.textContent = photo.location || '';
 
-      var title = document.createElement('h3');
-      title.className = 'photo-card-title';
-      title.textContent = photo.title;
+      var dateEl = document.createElement('span');
+      dateEl.className = 'photo-card-date';
+      dateEl.textContent = photo.date ? window.DoisZUI.formatDatePtBr(photo.date) : '';
 
       overlay.appendChild(meta);
-      overlay.appendChild(title);
+      overlay.appendChild(dateEl);
       card.appendChild(overlay);
 
       card.addEventListener('click', function () {

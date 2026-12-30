@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dois-z-pwa-v5';
+const CACHE_NAME = 'dois-z-pwa-v7';
 const APP_SHELL = [
   './',
   './portfolio/',

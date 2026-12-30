@@ -162,9 +162,17 @@
       figure.appendChild(pic);
 
       counter.textContent = (currentIndex + 1) + ' / ' + items.length;
-      metaEl.textContent = photo.eventName + (photo.date ? ' • ' + formatDatePtBr(photo.date) : '');
-      titleEl.textContent = photo.title;
-      descEl.textContent = photo.description || '';
+      var locText = photo.location || '';
+      var dateText = photo.date ? formatDatePtBr(photo.date) : '';
+      metaEl.textContent = locText && dateText ? (locText + ' • ' + dateText) : (locText || dateText);
+      if (titleEl) {
+        titleEl.textContent = '';
+        titleEl.hidden = true;
+      }
+      if (descEl) {
+        descEl.textContent = '';
+        descEl.hidden = true;
+      }
 
       var showNav = items.length > 1;
       prevBtn.style.display = showNav ? 'inline-flex' : 'none';
@@ -186,8 +194,8 @@
       var current = items[currentIndex];
       trackEvent('photo_open', {
         photo_id: current.id,
-        photo_title: current.title,
         category: current.category,
+        subcategory: current.subcategory || undefined,
         event_name: current.eventName
       });
     }
@@ -211,8 +219,8 @@
         direction: delta > 0 ? 'next' : 'prev',
         method: method || 'button',
         photo_id: current.id,
-        photo_title: current.title,
         category: current.category,
+        subcategory: current.subcategory || undefined,
         event_name: current.eventName
       });
     }

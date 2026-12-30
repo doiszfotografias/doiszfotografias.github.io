@@ -27,6 +27,9 @@ OUT_BASE = ROOT / "assets" / "portfolio"
 
 FOLDER_MAP = {
     "Esportivo": "esportivo",
+    "Esportivo/Corridas": "esportivo",
+    "Esportivo/Kart": "esportivo",
+    "Esportivo/Treinos": "esportivo",
     "Corporativo": "corporativo",
     "Casamento": "casamento",
     "Aniversario/Infantil": "aniversario",
