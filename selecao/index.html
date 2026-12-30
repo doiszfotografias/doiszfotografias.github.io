@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f2ef">
+  <title>Seleção de Fotos | Dois Z Fotografias</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="../assets/logo-doisz.png">
+  <link rel="stylesheet" href="../css/styles.css?v=20261230b">
+  <link rel="stylesheet" href="../css/selection.css?v=20261230b">
+</head>
+<body class="selection-page">
+  <a href="#selection-main" class="skip-link">Pular para o conteúdo principal</a>
+  <header class="selection-header">
+    <a class="brand-link" href="../" aria-label="Dois Z Fotografias — Página inicial">
+      <img class="brand-mark" src="../assets/logo-doisz-transparent.png" alt="" width="38" height="38">
+      <span class="brand-wordmark"><strong>Dois Z</strong><span>Fotografias</span></span>
+    </a>
+    <span class="selection-header-label">Seleção de fotos</span>
+  </header>
+
+  <main id="selection-main" class="selection-container">
+    <section id="code-panel" class="selection-card code-panel">
+      <span class="eyebrow">Sua galeria</span>
+      <h1 class="section-title">Escolha suas fotos</h1>
+      <p class="section-lead">Digite o código de acesso enviado pelo estúdio para abrir seu álbum.</p>
+      <form id="code-form" class="selection-form">
+        <label for="access-code">Código de acesso</label>
+        <div class="code-input-row">
+          <input id="access-code" name="code" autocomplete="one-time-code" placeholder="ABCD-EFGH-JKLM" maxlength="14" required>
+          <button class="btn btn-primary" type="submit">Abrir álbum</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="selection-message" class="selection-message" role="status" aria-live="polite" hidden></div>
+
+    <section id="album-panel" hidden>
+      <div class="album-heading">
+        <div>
+          <span class="eyebrow">Galeria privada</span>
+          <h1 id="album-title" class="section-title"></h1>
+          <p class="section-lead">Toque em uma foto para ampliar e use o botão para incluí-la na sua seleção.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="../">Site Dois Z</a>
+      </div>
+
+      <div id="submitted-notice" class="selection-message is-success" role="status" hidden></div>
+
+      <section class="selection-summary" aria-label="Resumo da seleção">
+        <div><span>Fotos escolhidas</span><strong id="selected-count">0</strong></div>
+        <div><span>Incluídas no pacote</span><strong id="included-count">0 de 0</strong></div>
+        <div><span>Fotos extras</span><strong id="extra-count">0</strong></div>
+        <div class="summary-price"><span>Valor das extras</span><strong id="extra-total">R$ 0,00</strong></div>
+        <a class="btn btn-primary btn-sm" href="#review">Revisar seleção</a>
+      </section>
+
+      <div id="photo-grid" class="selection-photo-grid"></div>
+
+      <section id="review" class="selection-card review-panel">
+        <span class="eyebrow">Etapa final</span>
+        <h2 class="section-title">Revise e envie</h2>
+        <p id="review-count" class="section-lead"></p>
+        <div id="review-photos" class="review-photos"></div>
+
+        <form id="response-form" class="selection-form">
+          <label for="customer-name">Seu nome <span>(opcional)</span></label>
+          <input id="customer-name" name="customerName" maxlength="160" autocomplete="name" placeholder="Como podemos identificar sua seleção?">
+
+          <label for="final-comment">Comentário geral <span>(opcional)</span></label>
+          <textarea id="final-comment" name="finalComment" maxlength="5000" rows="4" placeholder="Deixe aqui orientações ou observações sobre o conjunto de fotos."></textarea>
+
+          <div class="review-total">
+            <span id="review-extra-label">Fotos extras: 0</span>
+            <strong id="review-extra-total">R$ 0,00</strong>
+          </div>
+          <button id="submit-selection" class="btn btn-primary" type="submit">Enviar seleção ao estúdio</button>
+          <p class="form-hint">Você poderá voltar a este álbum e enviar uma versão atualizada, se precisar.</p>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="photo-preview" class="photo-preview">
+    <form method="dialog" class="preview-close-row">
+      <button class="btn btn-outline btn-sm" aria-label="Fechar ampliação">Fechar</button>
+    </form>
+    <img id="preview-image" alt="">
+    <button id="preview-select" class="btn btn-primary" type="button"></button>
+  </dialog>
+
+  <footer class="selection-footer">© 2026 Dois Z Fotografias • Curitiba &amp; Região</footer>
+
+  <script src="../js/selection-config.js?v=20261230b"></script>
+  <script src="../js/selection-client.js?v=20261230b"></script>
+</body>
+</html>

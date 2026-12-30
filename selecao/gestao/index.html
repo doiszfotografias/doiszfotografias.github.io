@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f2ef">
+  <title>Gestão de Álbuns | Dois Z Fotografias</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="../../assets/logo-doisz.png">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261230b">
+  <link rel="stylesheet" href="../../css/selection.css?v=20261230b">
+</head>
+<body class="selection-page">
+  <a href="#admin-main" class="skip-link">Pular para o conteúdo principal</a>
+  <header class="selection-header">
+    <a class="brand-link" href="../../" aria-label="Dois Z Fotografias — Página inicial">
+      <img class="brand-mark" src="../../assets/logo-doisz-transparent.png" alt="" width="38" height="38">
+      <span class="brand-wordmark"><strong>Dois Z</strong><span>Fotografias</span></span>
+    </a>
+    <span class="selection-header-label">Painel do estúdio</span>
+  </header>
+
+  <main id="admin-main" class="selection-container">
+    <div id="admin-message" class="selection-message" role="status" aria-live="polite" hidden></div>
+
+    <section id="login-panel" class="selection-card code-panel">
+      <span class="eyebrow">Acesso restrito</span>
+      <h1 class="section-title">Gestão de álbuns</h1>
+      <p class="section-lead">Entre com o usuário do estúdio para criar galerias e acompanhar as seleções.</p>
+      <form id="login-form" class="selection-form">
+        <label for="login-email">E-mail</label>
+        <input id="login-email" type="email" autocomplete="username" required>
+        <label for="login-password">Senha</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+        <button id="login-button" class="btn btn-primary" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <section id="admin-panel" hidden>
+      <div class="admin-heading">
+        <div>
+          <span class="eyebrow">Área do estúdio</span>
+          <h1 class="section-title">Álbuns de seleção</h1>
+        </div>
+        <div class="admin-user">
+          <span id="admin-email"></span>
+          <button id="logout-button" class="btn btn-outline btn-sm" type="button">Sair</button>
+        </div>
+      </div>
+
+      <div class="admin-layout">
+        <section class="selection-card">
+          <h2 class="admin-section-title">Criar álbum</h2>
+          <form id="create-album-form" class="selection-form">
+            <label for="new-album-title">Nome do álbum</label>
+            <input id="new-album-title" maxlength="160" required placeholder="Ex.: Casamento Ana e João">
+            <label for="new-included-photos">Fotos incluídas no pacote</label>
+            <input id="new-included-photos" type="number" min="0" step="1" value="20" required>
+            <label for="new-extra-price">Valor por foto extra (R$)</label>
+            <input id="new-extra-price" type="number" min="0" step="0.01" value="0" required>
+            <button id="create-album-button" class="btn btn-primary" type="submit">Criar álbum</button>
+          </form>
+        </section>
+
+        <section class="selection-card">
+          <h2 class="admin-section-title">Seus álbuns</h2>
+          <div id="album-list" class="album-list"></div>
+        </section>
+      </div>
+
+      <section id="album-management" class="selection-card album-management" hidden>
+        <div class="admin-heading album-management-heading">
+          <div>
+            <span class="eyebrow">Álbum selecionado</span>
+            <h2 id="manage-album-title" class="admin-section-title"></h2>
+          </div>
+          <button id="toggle-publish" class="btn btn-primary btn-sm" type="button"></button>
+        </div>
+
+        <form id="settings-form" class="album-settings selection-form">
+          <label for="edit-album-title">Nome do álbum</label>
+          <input id="edit-album-title" maxlength="160" required>
+          <label for="edit-included-photos">Fotos incluídas</label>
+          <input id="edit-included-photos" type="number" min="0" step="1" required>
+          <label for="edit-extra-price">Valor por foto extra (R$)</label>
+          <input id="edit-extra-price" type="number" min="0" step="0.01" required>
+          <button class="btn btn-outline btn-sm" type="submit">Salvar configurações</button>
+        </form>
+
+        <div id="share-panel" class="share-panel" hidden>
+          <div><strong>Link para o cliente</strong><span id="share-url"></span></div>
+          <button id="copy-link" class="btn btn-outline btn-sm" type="button">Copiar link</button>
+        </div>
+
+        <div class="upload-row">
+          <div>
+            <h3 class="admin-section-title">Fotos do álbum</h3>
+            <p class="form-hint">As imagens ficam privadas e só abrem pelo link com código de acesso.</p>
+          </div>
+          <label class="btn btn-primary btn-sm upload-button" for="photo-upload">Adicionar fotos</label>
+          <input id="photo-upload" type="file" accept="image/*" multiple hidden>
+        </div>
+        <div id="upload-progress" class="form-hint" aria-live="polite"></div>
+        <div id="admin-photo-grid" class="admin-photo-grid"></div>
+
+        <section class="responses-section">
+          <h3 class="admin-section-title">Seleção recebida</h3>
+          <div id="response-details" class="response-details"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+  <footer class="selection-footer">© 2026 Dois Z Fotografias • Acesso administrativo</footer>
+
+  <script src="../../js/selection-config.js?v=20261230b"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="../../js/selection-admin.js?v=20261230b" defer></script>
+</body>
+</html>

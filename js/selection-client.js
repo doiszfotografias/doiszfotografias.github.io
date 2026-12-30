@@ -1,0 +1,313 @@
+(function (window, document) {
+  'use strict';
+
+  var config = window.DoisZSelectionConfig || {};
+  var code = '';
+  var album = null;
+  var photos = [];
+  var selected = new Set();
+  var photoComments = {};
+  var responseForm = document.getElementById('response-form');
+  var messageEl = document.getElementById('selection-message');
+  var codePanel = document.getElementById('code-panel');
+  var albumPanel = document.getElementById('album-panel');
+
+  function showMessage(message, type) {
+    messageEl.textContent = message;
+    messageEl.className = 'selection-message' + (type ? ' is-' + type : '');
+    messageEl.hidden = !message;
+  }
+
+  function formatMoney(cents) {
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+      .format(cents / 100);
+  }
+
+  function apiUrl() {
+    return config.supabaseUrl.replace(/\/+$/, '') + '/functions/v1/selection-api';
+  }
+
+  async function request(payload) {
+    var response = await fetch(apiUrl(), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: config.supabasePublishableKey
+      },
+      body: JSON.stringify(payload)
+    });
+
+    var result;
+    try {
+      result = await response.json();
+    } catch (error) {
+      throw new Error('O serviço de seleção retornou uma resposta inválida.');
+    }
+    if (!result || typeof result !== 'object') {
+      throw new Error('O serviço de seleção retornou uma resposta inválida.');
+    }
+    if (!response.ok) {
+      throw new Error(result.error || 'Não foi possível acessar este álbum.');
+    }
+    return result;
+  }
+
+  function getExtraCount() {
+    return Math.max(0, selected.size - album.includedPhotos);
+  }
+
+  function renderSummary() {
+    var extraCount = getExtraCount();
+    var extraTotal = extraCount * album.extraPhotoPriceCents;
+    document.getElementById('selected-count').textContent = String(selected.size);
+    document.getElementById('included-count').textContent =
+      Math.min(selected.size, album.includedPhotos) + ' de ' + album.includedPhotos;
+    document.getElementById('extra-count').textContent = String(extraCount);
+    document.getElementById('extra-total').textContent = formatMoney(extraTotal);
+    document.getElementById('review-count').textContent =
+      selected.size + (selected.size === 1 ? ' foto selecionada.' : ' fotos selecionadas.');
+    document.getElementById('review-extra-label').textContent =
+      'Fotos extras: ' + extraCount + ' × ' + formatMoney(album.extraPhotoPriceCents);
+    document.getElementById('review-extra-total').textContent = formatMoney(extraTotal);
+    renderReviewPhotos();
+  }
+
+  function renderReviewPhotos() {
+    var review = document.getElementById('review-photos');
+    review.replaceChildren();
+    var chosen = photos.filter(function (photo) { return selected.has(photo.id); });
+
+    if (!chosen.length) {
+      var empty = document.createElement('p');
+      empty.className = 'form-hint';
+      empty.textContent = 'Ainda não há fotos selecionadas.';
+      review.appendChild(empty);
+      return;
+    }
+
+    chosen.forEach(function (photo) {
+      var item = document.createElement('article');
+      item.className = 'review-photo';
+      var image = document.createElement('img');
+      image.src = photo.url;
+      image.alt = 'Foto ' + (photo.order + 1);
+      image.loading = 'lazy';
+      item.appendChild(image);
+      var details = document.createElement('div');
+      var number = document.createElement('strong');
+      number.textContent = 'Foto ' + (photo.order + 1);
+      details.appendChild(number);
+      var comment = photoComments[photo.id];
+      if (comment && comment.trim()) {
+        var commentEl = document.createElement('p');
+        commentEl.textContent = comment.trim();
+        details.appendChild(commentEl);
+      }
+      item.appendChild(details);
+      review.appendChild(item);
+    });
+  }
+
+  function updateCard(photo, card) {
+    var isSelected = selected.has(photo.id);
+    card.classList.toggle('is-selected', isSelected);
+    var selectButton = card.querySelector('.selection-toggle');
+    selectButton.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    selectButton.textContent = isSelected ? 'Selecionada' : 'Selecionar foto';
+    card.querySelector('.photo-comment').hidden = !isSelected;
+  }
+
+  function togglePhoto(photo) {
+    if (selected.has(photo.id)) selected.delete(photo.id);
+    else selected.add(photo.id);
+
+    var card = document.querySelector('[data-photo-id="' + photo.id + '"]');
+    if (card) updateCard(photo, card);
+    renderSummary();
+  }
+
+  function openPreview(photo) {
+    var dialog = document.getElementById('photo-preview');
+    var image = document.getElementById('preview-image');
+    var button = document.getElementById('preview-select');
+    image.src = photo.url;
+    image.alt = 'Foto ' + (photo.order + 1);
+    button.textContent = selected.has(photo.id) ? 'Remover da seleção' : 'Selecionar foto';
+    button.onclick = function () {
+      togglePhoto(photo);
+      button.textContent = selected.has(photo.id) ? 'Remover da seleção' : 'Selecionar foto';
+    };
+    dialog.showModal();
+  }
+
+  function renderPhotos() {
+    var grid = document.getElementById('photo-grid');
+    grid.replaceChildren();
+
+    photos.forEach(function (photo) {
+      var card = document.createElement('article');
+      card.className = 'selection-photo-card';
+      card.dataset.photoId = photo.id;
+
+      var preview = document.createElement('button');
+      preview.type = 'button';
+      preview.className = 'selection-photo-preview';
+      preview.setAttribute('aria-label', 'Ampliar foto ' + (photo.order + 1));
+      var image = document.createElement('img');
+      image.src = photo.url;
+      image.alt = 'Foto ' + (photo.order + 1);
+      image.loading = 'lazy';
+      preview.appendChild(image);
+      preview.addEventListener('click', function () { openPreview(photo); });
+      card.appendChild(preview);
+
+      var content = document.createElement('div');
+      content.className = 'selection-photo-content';
+      var caption = document.createElement('span');
+      caption.className = 'selection-photo-number';
+      caption.textContent = 'Foto ' + (photo.order + 1);
+      content.appendChild(caption);
+
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'btn btn-outline btn-sm selection-toggle';
+      toggle.addEventListener('click', function () { togglePhoto(photo); });
+      content.appendChild(toggle);
+
+      var commentLabel = document.createElement('label');
+      commentLabel.className = 'photo-comment';
+      commentLabel.textContent = 'Comentário desta foto';
+      var commentInput = document.createElement('textarea');
+      commentInput.rows = 2;
+      commentInput.maxLength = 1000;
+      commentInput.placeholder = 'Ex.: prefiro esta em preto e branco.';
+      commentInput.value = photoComments[photo.id] || '';
+      commentInput.addEventListener('input', function () {
+        photoComments[photo.id] = commentInput.value;
+        renderReviewPhotos();
+      });
+      commentLabel.appendChild(commentInput);
+      content.appendChild(commentLabel);
+      card.appendChild(content);
+      grid.appendChild(card);
+      updateCard(photo, card);
+    });
+
+    renderSummary();
+  }
+
+  function showSubmission(response) {
+    var notice = document.getElementById('submitted-notice');
+    if (!response) {
+      notice.hidden = true;
+      notice.textContent = '';
+      return;
+    }
+    var submittedAt = response.submitted_at
+      ? ' Enviada em ' + new Date(response.submitted_at).toLocaleString('pt-BR') + '.'
+      : '';
+    notice.textContent = 'Esta seleção já foi enviada ao estúdio.' + submittedAt
+      + ' Valor registrado das fotos extras: ' + formatMoney(response.extra_total_cents) + '.'
+      + ' Você pode ajustá-la e enviar novamente.';
+    notice.hidden = false;
+  }
+
+  async function loadAlbum(accessCode) {
+    code = accessCode.trim().toUpperCase();
+    if (!config.supabaseUrl || !config.supabasePublishableKey) {
+      showMessage('Este álbum ainda não está conectado ao serviço de seleção. Entre em contato com o estúdio.', 'error');
+      return;
+    }
+    var codePattern = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
+    if (!codePattern.test(code)) {
+      showMessage('Confira o código de acesso e tente novamente.', 'error');
+      return;
+    }
+    showMessage('Abrindo seu álbum…', '');
+
+    try {
+      var result = await request({ action: 'get', code: code });
+      album = result.album;
+      photos = result.photos;
+      selected = new Set((result.response && result.response.selected_photo_ids) || []);
+      photoComments = Object.assign({}, (result.response && result.response.photo_comments) || {});
+      document.getElementById('album-title').textContent = album.title;
+      document.getElementById('customer-name').value =
+        (result.response && result.response.customer_name) || '';
+      document.getElementById('final-comment').value =
+        (result.response && result.response.final_comment) || '';
+      codePanel.hidden = true;
+      albumPanel.hidden = false;
+      showMessage('', '');
+      showSubmission(result.response);
+      renderPhotos();
+    } catch (error) {
+      albumPanel.hidden = true;
+      codePanel.hidden = false;
+      showMessage(error.message || 'Não foi possível carregar o álbum.', 'error');
+    }
+  }
+
+  document.getElementById('code-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var accessCode = document.getElementById('access-code').value;
+    var url = new URL(window.location.href);
+    url.searchParams.set('code', accessCode.trim().toUpperCase());
+    window.history.replaceState({}, '', url.toString());
+    loadAlbum(accessCode);
+  });
+
+  responseForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (!selected.size) {
+      showMessage('Selecione ao menos uma foto antes de enviar.', 'error');
+      document.getElementById('photo-grid').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    var button = document.getElementById('submit-selection');
+    button.disabled = true;
+    button.textContent = 'Enviando seleção…';
+    showMessage('', '');
+
+    var comments = {};
+    selected.forEach(function (photoId) {
+      if (photoComments[photoId] && photoComments[photoId].trim()) {
+        comments[photoId] = photoComments[photoId];
+      }
+    });
+
+    try {
+      var result = await request({
+        action: 'submit',
+        code: code,
+        customerName: document.getElementById('customer-name').value,
+        selectedPhotoIds: Array.from(selected),
+        photoComments: comments,
+        finalComment: document.getElementById('final-comment').value
+      });
+      var notice = document.getElementById('submitted-notice');
+      notice.textContent = 'Seleção enviada com sucesso! '
+        + result.selectedPhotos + (result.selectedPhotos === 1 ? ' foto selecionada, ' : ' fotos selecionadas, ')
+        + result.extraPhotos + ' extra(s) — valor das extras: '
+        + formatMoney(result.extraTotalCents) + '.';
+      notice.hidden = false;
+      notice.className = 'selection-message is-success';
+      showMessage('O estúdio recebeu sua seleção e seus comentários.', 'success');
+    } catch (error) {
+      showMessage(error.message || 'Não foi possível enviar a seleção. Tente novamente.', 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Enviar seleção ao estúdio';
+    }
+  });
+
+  var params = new URLSearchParams(window.location.search);
+  var initialCode = params.get('code') || '';
+  document.getElementById('access-code').value = initialCode;
+  if (!config.supabaseUrl || !config.supabasePublishableKey) {
+    showMessage('Este álbum ainda não está conectado ao serviço de seleção. Entre em contato com o estúdio.', 'error');
+  } else if (initialCode) {
+    loadAlbum(initialCode);
+  }
+})(window, document);

@@ -80,3 +80,37 @@ A propriedade existente **`G-THW66MFXLY`** foi preservada em todas as páginas (
 1. Acesse **Relatórios → Engajamento → Eventos** para visualizar a contagem de cada evento acima.
 2. Para validar em tempo real após publicar ou testar com parâmetros UTM, abra **Admin → DebugView** ou **Relatórios → Tempo real**.
 3. Caso queira usar os parâmetros customizados (`canal_origem`, `category_name`, `event_name`, `photo_title`) em explorações, cadastre-os em **Admin → Definições personalizadas → Criar dimensão personalizada**.
+
+---
+
+## 3. Seleção de fotos por álbum
+
+O fluxo de seleção usa Supabase para armazenar os álbuns, as respostas e os arquivos privados. O cliente recebe um link com código; o painel do estúdio permite configurar a quantidade incluída, o valor por foto extra, enviar as fotos e consultar a seleção recebida.
+
+### Configuração inicial do Supabase
+
+1. Crie um projeto Supabase e obtenha a **Project URL** e a chave **publishable** (`sb_publishable_...`) em **Project Settings → API Keys**.
+2. No Supabase, crie um usuário do estúdio em **Authentication → Users**. Desative o cadastro público de usuários em **Authentication → Settings**.
+3. Na raiz do projeto, instale/execute a CLI do Supabase e vincule o projeto:
+   ```bash
+   supabase login
+   supabase link --project-ref SEU_PROJECT_REF
+   supabase db push
+   ```
+   A migração cria as tabelas com políticas de acesso, um bucket privado e as regras de armazenamento.
+4. Confirme em **Project Settings → API Keys** que há uma chave secreta chamada `default`. O Supabase disponibiliza essa chave à Edge Function por meio de `SUPABASE_SECRET_KEYS`; ela não precisa ser copiada para o site nem compartilhada. Depois publique a função:
+   ```bash
+   supabase functions deploy selection-api
+   ```
+   A função usa a chave secreta injetada pelo Supabase para acessar as fotos privadas e gravar respostas. **Nunca** coloque uma chave `sb_secret_...` ou a antiga `service_role` em arquivos do site ou no Git. A chave `sb_publishable_...` é pública e é usada no navegador.
+5. Preencha `supabaseUrl` e `supabasePublishableKey` em `js/selection-config.js` usando a Project URL e a chave pública.
+6. Publique o site. Entre em `https://doiszfotografias.com.br/selecao/gestao/` para criar um álbum, adicionar fotos e publicá-lo. O painel gera o link e o código para compartilhar com o cliente.
+
+### Operação
+
+- Crie um álbum por cliente/cobertura, defina as fotos incluídas e o preço unitário das extras.
+- Carregue JPG, PNG ou outros formatos de imagem suportados pelo bucket; as fotos permanecem privadas.
+- Só publique depois que as imagens estiverem prontas. Um álbum despublicado não abre pelo código.
+- O cliente seleciona, comenta as fotos, escreve uma observação geral, revisa os extras e envia. O painel apresenta a quantidade, o valor das extras e os comentários.
+- O cliente pode abrir novamente o mesmo link e enviar uma seleção atualizada.
+- Configure o limite de tamanho dos arquivos do bucket **selection-photos** conforme o tamanho das imagens originais que serão usadas.

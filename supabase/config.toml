@@ -1,0 +1,2 @@
+[functions.selection-api]
+verify_jwt = false
