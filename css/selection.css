@@ -433,6 +433,31 @@
   margin-bottom: 0;
 }
 
+.album-management-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-danger {
+  border-color: #b94d42;
+  background: #b94d42;
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  border-color: #983b32;
+  background: #983b32;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.btn-danger:disabled {
+  cursor: wait;
+  opacity: 0.65;
+  transform: none;
+}
+
 .album-settings {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

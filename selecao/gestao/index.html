@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="../../assets/logo-doisz.png">
   <link rel="stylesheet" href="../../css/styles.css?v=20261230b">
-  <link rel="stylesheet" href="../../css/selection.css?v=20261230b">
+  <link rel="stylesheet" href="../../css/selection.css?v=20261230c">
 </head>
 <body class="selection-page">
   <a href="#admin-main" class="skip-link">Pular para o conteúdo principal</a>
@@ -74,7 +74,10 @@
             <span class="eyebrow">Álbum selecionado</span>
             <h2 id="manage-album-title" class="admin-section-title"></h2>
           </div>
-          <button id="toggle-publish" class="btn btn-primary btn-sm" type="button"></button>
+          <div class="album-management-actions">
+            <button id="toggle-publish" class="btn btn-primary btn-sm" type="button"></button>
+            <button id="delete-album" class="btn btn-danger btn-sm" type="button">Excluir álbum e fotos</button>
+          </div>
         </div>
 
         <form id="settings-form" class="album-settings selection-form">
@@ -114,6 +117,6 @@
 
   <script src="../../js/selection-config.js?v=20261230b"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script src="../../js/selection-admin.js?v=20261230b" defer></script>
+  <script src="../../js/selection-admin.js?v=20261230c" defer></script>
 </body>
 </html>

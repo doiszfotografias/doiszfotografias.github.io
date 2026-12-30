@@ -113,4 +113,5 @@ O fluxo de seleção usa Supabase para armazenar os álbuns, as respostas e os a
 - Só publique depois que as imagens estiverem prontas. Um álbum despublicado não abre pelo código.
 - O cliente seleciona, comenta as fotos, escreve uma observação geral, revisa os extras e envia. O painel apresenta a quantidade, o valor das extras e os comentários.
 - O cliente pode abrir novamente o mesmo link e enviar uma seleção atualizada.
+- Para apagar um álbum, selecione-o no painel e use **Excluir álbum e fotos**. A ação exige confirmação e remove os arquivos do Storage, além dos registros, comentários e seleção recebida; não é reversível.
 - Configure o limite de tamanho dos arquivos do bucket **selection-photos** conforme o tamanho das imagens originais que serão usadas.

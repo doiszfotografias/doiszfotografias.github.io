@@ -234,41 +234,128 @@
     }
   }
 
+  async function listStorageFiles(prefix) {
+    var filePaths = [];
+    var offset = 0;
+    var pageSize = 1000;
+    var bucket = client.storage.from('selection-photos');
+
+    while (true) {
+      var result = await bucket.list(prefix, { limit: pageSize, offset: offset });
+      if (result.error) throw result.error;
+      if (!Array.isArray(result.data)) {
+        throw new Error('O Supabase retornou uma lista de arquivos inválida.');
+      }
+
+      var folders = [];
+      result.data.forEach(function (entry) {
+        var path = prefix ? prefix + '/' + entry.name : entry.name;
+        if (entry.id) filePaths.push(path);
+        else if (entry.name) folders.push(path);
+      });
+
+      for (var folder of folders) {
+        var nestedFiles = await listStorageFiles(folder);
+        filePaths = filePaths.concat(nestedFiles);
+      }
+
+      if (result.data.length < pageSize) break;
+      offset += pageSize;
+    }
+
+    return filePaths;
+  }
+
+  async function removeStorageFiles(filePaths) {
+    var bucket = client.storage.from('selection-photos');
+    var batchSize = 100;
+    for (var offset = 0; offset < filePaths.length; offset += batchSize) {
+      var batch = filePaths.slice(offset, offset + batchSize);
+      var result = await bucket.remove(batch);
+      if (result.error) throw result.error;
+    }
+  }
+
+  async function deleteAlbum(album) {
+    var button = document.getElementById('delete-album');
+    var confirmed = window.confirm(
+      'Excluir permanentemente o álbum "' + album.title + '" e todas as fotos enviadas ao Supabase? '
+      + 'A seleção e os comentários recebidos também serão apagados. Esta ação não pode ser desfeita.'
+    );
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = 'Excluindo álbum…';
+    showMessage('Localizando as fotos do álbum…', '');
+
+    try {
+      var filePaths = await listStorageFiles(album.id);
+      await removeStorageFiles(filePaths);
+
+      showMessage('Fotos apagadas. Removendo o álbum e os dados da seleção…', '');
+      var result = await client
+        .from('selection_albums')
+        .delete()
+        .eq('id', album.id)
+        .select('id')
+        .maybeSingle();
+      if (result.error) throw result.error;
+      if (!result.data) {
+        throw new Error('O álbum não foi encontrado ou sua conta não tem permissão para excluí-lo.');
+      }
+
+      albums = albums.filter(function (item) { return item.id !== album.id; });
+      if (activeAlbum && activeAlbum.id === album.id) {
+        albumLoadGeneration += 1;
+        activeAlbum = null;
+        photos = [];
+        albumManagement.hidden = true;
+      }
+      renderAlbums();
+      showMessage(
+        'Álbum excluído. ' + filePaths.length
+          + (filePaths.length === 1 ? ' foto foi apagada do Supabase Storage.' : ' fotos foram apagadas do Supabase Storage.'),
+        'success'
+      );
+    } catch (error) {
+      showMessage(
+        'Não foi possível concluir a exclusão. O álbum permanece no banco, mas parte ou todas as fotos '
+        + 'podem já ter sido apagadas. Confira o estado do álbum e tente novamente. Detalhe: '
+        + getErrorMessage(error),
+        'error'
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Excluir álbum e fotos';
+    }
+  }
+
   async function removePhoto(photo) {
     if (!window.confirm('Remover esta foto do álbum?')) return;
     var albumId = activeAlbum.id;
     showMessage('Removendo foto…', '');
 
+    var storageResult = await client.storage
+      .from('selection-photos')
+      .remove([photo.object_path]);
+    if (storageResult.error) throw storageResult.error;
+
     var deleteResult = await client
       .from('selection_photos')
       .delete()
       .eq('id', photo.id)
-      .eq('album_id', albumId);
-    if (deleteResult.error) throw deleteResult.error;
-
-    var storageError = null;
-    try {
-      var storageResult = await client.storage
-        .from('selection-photos')
-        .remove([photo.object_path]);
-      storageError = storageResult.error;
-    } catch (error) {
-      storageError = error;
+      .eq('album_id', albumId)
+      .select('id')
+      .maybeSingle();
+    if (deleteResult.error) {
+      throw new Error('O arquivo foi apagado do Storage, mas o registro não foi removido: '
+        + deleteResult.error.message);
     }
-
-    try {
-      await selectAlbum(albumId);
-    } catch (error) {
-      showMessage('A foto saiu da galeria, mas não foi possível atualizar a tela: '
-        + getErrorMessage(error), 'error');
-      return;
+    if (!deleteResult.data) {
+      throw new Error('O arquivo foi apagado do Storage, mas o registro não foi encontrado.');
     }
-    if (storageError) {
-      showMessage('A foto saiu da galeria, mas o arquivo privado não foi removido: '
-        + getErrorMessage(storageError), 'error');
-    } else {
-      showMessage('Foto removida.', 'success');
-    }
+    await selectAlbum(albumId);
+    showMessage('Foto removida do álbum e apagada do Supabase Storage.', 'success');
   }
 
   async function renderApp(user) {
@@ -415,6 +502,13 @@
       } catch (error) {
         showMessage(getErrorMessage(error), 'error');
       }
+    });
+
+    document.getElementById('delete-album').addEventListener('click', function () {
+      if (!activeAlbum) return;
+      deleteAlbum(activeAlbum).catch(function (error) {
+        showMessage(getErrorMessage(error), 'error');
+      });
     });
 
     document.getElementById('copy-link').addEventListener('click', async function () {
