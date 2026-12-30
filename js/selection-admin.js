@@ -24,9 +24,30 @@
   }
 
   function parseMoney(value) {
-    var amount = Number(value);
-    if (!Number.isFinite(amount) || amount < 0) return null;
-    return Math.round(amount * 100);
+    var digits = value.replace(/\D/g, '');
+    if (!digits) return null;
+    var cents = Number(digits);
+    return Number.isSafeInteger(cents) ? cents : null;
+  }
+
+  function formatMoneyInput(cents) {
+    return new Intl.NumberFormat('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(cents / 100);
+  }
+
+  function updateMoneyInput(input) {
+    var digits = input.value.replace(/\D/g, '');
+    var cents = Number(digits || 0);
+    if (!Number.isSafeInteger(cents)) {
+      input.setCustomValidity('O valor informado é muito alto.');
+      return;
+    }
+
+    input.setCustomValidity('');
+    input.value = formatMoneyInput(cents);
+    input.setSelectionRange(input.value.length, input.value.length);
   }
 
   function formatMoney(cents) {
@@ -43,6 +64,12 @@
     }).join('');
     return code.slice(0, 4) + '-' + code.slice(4, 8) + '-' + code.slice(8);
   }
+
+  ['new-extra-price', 'edit-extra-price'].forEach(function (id) {
+    var input = document.getElementById(id);
+    input.addEventListener('input', function () { updateMoneyInput(input); });
+    updateMoneyInput(input);
+  });
 
   function getShareUrl(album) {
     var url = new URL('../', window.location.href);
@@ -113,7 +140,7 @@
     document.getElementById('manage-album-title').textContent = album.title;
     document.getElementById('edit-album-title').value = album.title;
     document.getElementById('edit-included-photos').value = album.included_photos;
-    document.getElementById('edit-extra-price').value = (album.extra_photo_price_cents / 100).toFixed(2);
+    document.getElementById('edit-extra-price').value = formatMoneyInput(album.extra_photo_price_cents);
     document.getElementById('toggle-publish').textContent =
       album.is_published ? 'Despublicar álbum' : 'Publicar álbum';
     document.getElementById('share-panel').hidden = !album.is_published;
@@ -125,7 +152,7 @@
     var [photoResult, responseResult] = await Promise.all([
       client
         .from('selection_photos')
-        .select('id, object_path, display_order, created_at')
+        .select('id, object_path, original_name, display_order, created_at')
         .eq('album_id', album.id)
         .order('display_order')
         .order('created_at'),
@@ -443,7 +470,7 @@
         if (result.error) throw result.error;
         document.getElementById('create-album-form').reset();
         document.getElementById('new-included-photos').value = 20;
-        document.getElementById('new-extra-price').value = '0.00';
+        document.getElementById('new-extra-price').value = formatMoneyInput(0);
         showMessage('Álbum criado como rascunho. Adicione as fotos e publique quando estiver pronto.', 'success');
         await loadAlbums(result.data.id);
       } catch (error) {
@@ -552,6 +579,7 @@
             .insert({
               album_id: uploadAlbum.id,
               object_path: objectPath,
+              original_name: file.name,
               display_order: nextDisplayOrder + completed
             });
           if (inserted.error) {

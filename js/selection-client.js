@@ -7,6 +7,7 @@
   var photos = [];
   var selected = new Set();
   var photoComments = {};
+  var currentPreviewPhoto = null;
   var responseForm = document.getElementById('response-form');
   var messageEl = document.getElementById('selection-message');
   var codePanel = document.getElementById('code-panel');
@@ -23,8 +24,23 @@
       .format(cents / 100);
   }
 
+  function paymentWhatsAppUrl(message) {
+    return 'https://api.whatsapp.com/send?phone=5541995802399&text=' + encodeURIComponent(message);
+  }
+
   function apiUrl() {
     return config.supabaseUrl.replace(/\/+$/, '') + '/functions/v1/selection-api';
+  }
+
+  function photoLabel(photo) {
+    var fileName = typeof photo.originalName === 'string' ? photo.originalName : '';
+    var fileNameOnly = fileName.split(/[\\/]/).pop() || '';
+    var extensionIndex = fileNameOnly.lastIndexOf('.');
+    var nameWithoutExtension = extensionIndex > 0
+      ? fileNameOnly.slice(0, extensionIndex)
+      : fileNameOnly;
+    var numbers = nameWithoutExtension.match(/\d+/g);
+    return 'Foto ' + (numbers ? numbers[numbers.length - 1] : photo.order + 1);
   }
 
   async function request(payload) {
@@ -90,12 +106,12 @@
       item.className = 'review-photo';
       var image = document.createElement('img');
       image.src = photo.url;
-      image.alt = 'Foto ' + (photo.order + 1);
+      image.alt = photoLabel(photo);
       image.loading = 'lazy';
       item.appendChild(image);
       var details = document.createElement('div');
       var number = document.createElement('strong');
-      number.textContent = 'Foto ' + (photo.order + 1);
+      number.textContent = photoLabel(photo);
       details.appendChild(number);
       var comment = photoComments[photo.id];
       if (comment && comment.trim()) {
@@ -113,7 +129,7 @@
     card.classList.toggle('is-selected', isSelected);
     var selectButton = card.querySelector('.selection-toggle');
     selectButton.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-    selectButton.textContent = isSelected ? 'Selecionada' : 'Selecionar foto';
+    selectButton.textContent = isSelected ? 'Selecionada ✓' : 'Selecionar foto';
     card.querySelector('.photo-comment').hidden = !isSelected;
   }
 
@@ -126,19 +142,93 @@
     renderSummary();
   }
 
-  function openPreview(photo) {
-    var dialog = document.getElementById('photo-preview');
+  function updatePreview(photo) {
     var image = document.getElementById('preview-image');
     var button = document.getElementById('preview-select');
+    currentPreviewPhoto = photo;
+    image.alt = photoLabel(photo);
     image.src = photo.url;
-    image.alt = 'Foto ' + (photo.order + 1);
-    button.textContent = selected.has(photo.id) ? 'Remover da seleção' : 'Selecionar foto';
-    button.onclick = function () {
-      togglePhoto(photo);
-      button.textContent = selected.has(photo.id) ? 'Remover da seleção' : 'Selecionar foto';
-    };
-    dialog.showModal();
+    document.getElementById('preview-caption').textContent = photoLabel(photo);
+    var isSelected = selected.has(photo.id);
+    button.textContent = isSelected ? 'Selecionada ✓' : 'Selecionar foto';
+    button.classList.toggle('is-selected', isSelected);
+    button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    document.getElementById('preview-previous').disabled = photos.length < 2;
+    document.getElementById('preview-next').disabled = photos.length < 2;
   }
+
+  function openPreview(photo) {
+    var dialog = document.getElementById('photo-preview');
+    updatePreview(photo);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function movePreview(direction) {
+    if (!currentPreviewPhoto || photos.length < 2) return;
+    var currentIndex = photos.findIndex(function (photo) {
+      return photo.id === currentPreviewPhoto.id;
+    });
+    if (currentIndex < 0) return;
+    var nextIndex = (currentIndex + direction + photos.length) % photos.length;
+    updatePreview(photos[nextIndex]);
+  }
+
+  document.getElementById('preview-previous').addEventListener('click', function () {
+    movePreview(-1);
+  });
+  document.getElementById('preview-next').addEventListener('click', function () {
+    movePreview(1);
+  });
+  document.getElementById('photo-preview').addEventListener('keydown', function (event) {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      movePreview(-1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      movePreview(1);
+    }
+  });
+
+  document.getElementById('preview-select').addEventListener('click', function () {
+    if (!currentPreviewPhoto) return;
+    togglePhoto(currentPreviewPhoto);
+    updatePreview(currentPreviewPhoto);
+  });
+
+  document.querySelectorAll('input[name="selection-payment-method"]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      var isPix = input.value === 'pix';
+      document.getElementById('selection-pix-details').hidden = !isPix;
+      document.getElementById('selection-contact-details').hidden = isPix;
+
+      var amount = document.getElementById('selection-payment-amount').textContent;
+      if (isPix) {
+        requestAnimationFrame(function () {
+          document.getElementById('selection-pix-qr').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        });
+      }
+      var albumTitle = album ? ' "' + album.title + '"' : '';
+      var message = isPix
+        ? 'Olá! Fiz o pagamento via Pix de ' + amount + ' referente à seleção do álbum' + albumTitle + '. Segue o comprovante.'
+        : 'Olá! Quero combinar o pagamento em '
+          + (input.value === 'cash' ? 'dinheiro' : 'cartão')
+          + ' de ' + amount + ' referente à seleção do álbum' + albumTitle + '.';
+      var url = paymentWhatsAppUrl(message);
+      document.getElementById('selection-pix-whatsapp').href = url;
+      document.getElementById('selection-contact-whatsapp').href = url;
+    });
+  });
+
+  ['selection-pix-whatsapp', 'selection-contact-whatsapp'].forEach(function (id) {
+    document.getElementById(id).addEventListener('click', function () {
+      window.setTimeout(function () {
+        window.location.assign(new URL('../', window.location.href).toString());
+      }, 100);
+    });
+  });
 
   function renderPhotos() {
     var grid = document.getElementById('photo-grid');
@@ -152,10 +242,10 @@
       var preview = document.createElement('button');
       preview.type = 'button';
       preview.className = 'selection-photo-preview';
-      preview.setAttribute('aria-label', 'Ampliar foto ' + (photo.order + 1));
+      preview.setAttribute('aria-label', 'Ampliar ' + photoLabel(photo));
       var image = document.createElement('img');
       image.src = photo.url;
-      image.alt = 'Foto ' + (photo.order + 1);
+      image.alt = photoLabel(photo);
       image.loading = 'lazy';
       preview.appendChild(image);
       preview.addEventListener('click', function () { openPreview(photo); });
@@ -165,7 +255,7 @@
       content.className = 'selection-photo-content';
       var caption = document.createElement('span');
       caption.className = 'selection-photo-number';
-      caption.textContent = 'Foto ' + (photo.order + 1);
+      caption.textContent = photoLabel(photo);
       content.appendChild(caption);
 
       var toggle = document.createElement('button');
@@ -287,13 +377,21 @@
         finalComment: document.getElementById('final-comment').value
       });
       var notice = document.getElementById('submitted-notice');
-      notice.textContent = 'Seleção enviada com sucesso! '
-        + result.selectedPhotos + (result.selectedPhotos === 1 ? ' foto selecionada, ' : ' fotos selecionadas, ')
-        + result.extraPhotos + ' extra(s) — valor das extras: '
-        + formatMoney(result.extraTotalCents) + '.';
-      notice.hidden = false;
-      notice.className = 'selection-message is-success';
-      showMessage('O estúdio recebeu sua seleção e seus comentários.', 'success');
+      notice.hidden = true;
+      notice.textContent = '';
+      var paymentSection = document.getElementById('selection-payment');
+      var paymentOptions = document.querySelectorAll('input[name="selection-payment-method"]');
+      paymentOptions.forEach(function (option) { option.checked = false; });
+      document.getElementById('selection-pix-details').hidden = true;
+      document.getElementById('selection-contact-details').hidden = true;
+      paymentSection.hidden = result.extraTotalCents <= 0;
+      document.getElementById('selection-confirmation-actions').hidden = !paymentSection.hidden;
+      if (!paymentSection.hidden) {
+        var formattedAmount = formatMoney(result.extraTotalCents);
+        document.getElementById('selection-payment-amount').textContent = formattedAmount;
+        document.getElementById('selection-pix-amount').textContent = formattedAmount;
+      }
+      document.getElementById('selection-confirmation').showModal();
     } catch (error) {
       showMessage(error.message || 'Não foi possível enviar a seleção. Tente novamente.', 'error');
     } finally {

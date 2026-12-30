@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="../assets/logo-doisz.png">
   <link rel="stylesheet" href="../css/styles.css?v=20261230b">
-  <link rel="stylesheet" href="../css/selection.css?v=20261230b">
+  <link rel="stylesheet" href="../css/selection.css?v=20261230j">
 </head>
 <body class="selection-page">
   <a href="#selection-main" class="skip-link">Pular para o conteúdo principal</a>
@@ -82,17 +82,67 @@
     </section>
   </main>
 
-  <dialog id="photo-preview" class="photo-preview">
-    <form method="dialog" class="preview-close-row">
-      <button class="btn btn-outline btn-sm" aria-label="Fechar ampliação">Fechar</button>
-    </form>
-    <img id="preview-image" alt="">
-    <button id="preview-select" class="btn btn-primary" type="button"></button>
+  <dialog id="photo-preview" class="photo-preview" aria-label="Visualização da foto">
+    <div class="preview-toolbar">
+      <span id="preview-caption" class="preview-caption"></span>
+      <form method="dialog" class="preview-close-row">
+        <button class="preview-close" aria-label="Fechar ampliação">Fechar</button>
+      </form>
+    </div>
+    <div class="preview-stage">
+      <button id="preview-previous" class="preview-nav" type="button" aria-label="Foto anterior">
+        <span aria-hidden="true">‹</span>
+      </button>
+      <img id="preview-image" alt="">
+      <button id="preview-next" class="preview-nav" type="button" aria-label="Próxima foto">
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
+    <button id="preview-select" class="btn btn-primary preview-select" type="button" aria-pressed="false"></button>
+  </dialog>
+
+  <dialog id="selection-confirmation" class="selection-confirmation" aria-labelledby="selection-confirmation-title">
+    <span class="eyebrow">Seleção enviada</span>
+    <h2 id="selection-confirmation-title">O estúdio recebeu sua seleção e seus comentários.</h2>
+    <section id="selection-payment" class="selection-payment" aria-labelledby="selection-payment-title" hidden>
+      <h3 id="selection-payment-title">Pagamento das fotos extras</h3>
+      <p>Valor extra a pagar: <strong id="selection-payment-amount"></strong></p>
+      <fieldset class="selection-payment-methods">
+        <legend>Escolha a forma de pagamento</legend>
+        <label><input type="radio" name="selection-payment-method" value="pix"> Pix</label>
+        <label><input type="radio" name="selection-payment-method" value="cash"> Dinheiro</label>
+        <label><input type="radio" name="selection-payment-method" value="card"> Cartão</label>
+      </fieldset>
+      <div id="selection-pix-details" class="selection-payment-option" hidden>
+        <p>Escaneie o QR Code e informe o valor no aplicativo do banco.</p>
+        <img id="selection-pix-qr" src="../assets/pix-doisz.png" alt="QR Code Pix para pagamento a Paulo Gustavo Zanese">
+        <div class="selection-payment-pix-info">
+          <p><strong>Chave:</strong> contato@doiszfotografias.com.br</p>
+          <p><strong>Para:</strong> Paulo Gustavo Zanese</p>
+          <p><strong>Valor:</strong> <span id="selection-pix-amount"></span></p>
+          <p>Após do pagamento, envie o comprovante pelo WhatsApp.</p>
+        </div>
+        <div class="selection-payment-actions">
+          <a id="selection-pix-whatsapp" class="btn btn-primary" target="_blank" rel="noopener">Enviar comprovante no WhatsApp</a>
+          <a class="btn btn-outline" href="../">Fechar</a>
+        </div>
+      </div>
+      <div id="selection-contact-details" class="selection-payment-option" hidden>
+        <p>Para pagar em dinheiro ou cartão, entre em contato pelo WhatsApp para combinar o pagamento.</p>
+        <div class="selection-payment-actions">
+          <a id="selection-contact-whatsapp" class="btn btn-primary" target="_blank" rel="noopener">Combinar pagamento no WhatsApp</a>
+          <a class="btn btn-outline" href="../">Fechar</a>
+        </div>
+      </div>
+    </section>
+    <div id="selection-confirmation-actions" class="selection-confirmation-actions">
+      <a class="btn btn-primary" href="../">Fechar</a>
+    </div>
   </dialog>
 
   <footer class="selection-footer">© 2026 Dois Z Fotografias • Curitiba &amp; Região</footer>
 
   <script src="../js/selection-config.js?v=20261230b"></script>
-  <script src="../js/selection-client.js?v=20261230b"></script>
+  <script src="../js/selection-client.js?v=20261230j"></script>
 </body>
 </html>

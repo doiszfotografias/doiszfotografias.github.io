@@ -58,7 +58,7 @@ async function findPublishedAlbum(code: string) {
     await Promise.all([
       admin
         .from('selection_photos')
-        .select('id, object_path, display_order')
+        .select('id, object_path, original_name, display_order')
         .eq('album_id', album.id)
         .order('display_order')
         .order('created_at'),
@@ -86,6 +86,7 @@ async function getAlbum(code: string) {
     return {
       id: photo.id,
       order: photo.display_order,
+      originalName: photo.original_name,
       url: new URL(data.signedUrl, supabaseUrl).toString()
     };
   }));

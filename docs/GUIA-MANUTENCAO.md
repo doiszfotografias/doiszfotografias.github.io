@@ -105,6 +105,7 @@ O fluxo de seleção usa Supabase para armazenar os álbuns, as respostas e os a
    A função usa a chave secreta injetada pelo Supabase para acessar as fotos privadas e gravar respostas. **Nunca** coloque uma chave `sb_secret_...` ou a antiga `service_role` em arquivos do site ou no Git. A chave `sb_publishable_...` é pública e é usada no navegador.
 5. Preencha `supabaseUrl` e `supabasePublishableKey` em `js/selection-config.js` usando a Project URL e a chave pública.
 6. Publique o site. Entre em `https://doiszfotografias.com.br/selecao/gestao/` para criar um álbum, adicionar fotos e publicá-lo. O painel gera o link e o código para compartilhar com o cliente.
+   As fotos enviadas após a atualização exibem o número extraído do nome original do arquivo. Fotos já enviadas não têm esse nome salvo e continuam usando a numeração pela ordem do álbum.
 
 ### Operação
 
@@ -112,6 +113,7 @@ O fluxo de seleção usa Supabase para armazenar os álbuns, as respostas e os a
 - Carregue JPG, PNG ou outros formatos de imagem suportados pelo bucket; as fotos permanecem privadas.
 - Só publique depois que as imagens estiverem prontas. Um álbum despublicado não abre pelo código.
 - O cliente seleciona, comenta as fotos, escreve uma observação geral, revisa os extras e envia. O painel apresenta a quantidade, o valor das extras e os comentários.
+- Se houver valor extra, a confirmação permite escolher Pix, dinheiro ou cartão. Pix mostra o QR Code, o total e os dados de Paulo Gustavo Zanese e orienta enviar o comprovante pelo WhatsApp; dinheiro e cartão direcionam ao WhatsApp para combinar o pagamento.
 - O cliente pode abrir novamente o mesmo link e enviar uma seleção atualizada.
 - Para apagar um álbum, selecione-o no painel e use **Excluir álbum e fotos**. A ação exige confirmação e remove os arquivos do Storage, além dos registros, comentários e seleção recebida; não é reversível.
 - Configure o limite de tamanho dos arquivos do bucket **selection-photos** conforme o tamanho das imagens originais que serão usadas.

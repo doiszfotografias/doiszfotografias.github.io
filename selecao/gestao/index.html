@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="../../assets/logo-doisz.png">
   <link rel="stylesheet" href="../../css/styles.css?v=20261230b">
-  <link rel="stylesheet" href="../../css/selection.css?v=20261230c">
+  <link rel="stylesheet" href="../../css/selection.css?v=20261230j">
 </head>
 <body class="selection-page">
   <a href="#admin-main" class="skip-link">Pular para o conteúdo principal</a>
@@ -56,8 +56,11 @@
             <input id="new-album-title" maxlength="160" required placeholder="Ex.: Casamento Ana e João">
             <label for="new-included-photos">Fotos incluídas no pacote</label>
             <input id="new-included-photos" type="number" min="0" step="1" value="20" required>
-            <label for="new-extra-price">Valor por foto extra (R$)</label>
-            <input id="new-extra-price" type="number" min="0" step="0.01" value="0" required>
+            <label for="new-extra-price">Valor por foto extra</label>
+            <div class="currency-input">
+              <span aria-hidden="true">R$</span>
+              <input id="new-extra-price" type="text" inputmode="decimal" value="0,00" required>
+            </div>
             <button id="create-album-button" class="btn btn-primary" type="submit">Criar álbum</button>
           </form>
         </section>
@@ -85,8 +88,11 @@
           <input id="edit-album-title" maxlength="160" required>
           <label for="edit-included-photos">Fotos incluídas</label>
           <input id="edit-included-photos" type="number" min="0" step="1" required>
-          <label for="edit-extra-price">Valor por foto extra (R$)</label>
-          <input id="edit-extra-price" type="number" min="0" step="0.01" required>
+          <label for="edit-extra-price">Valor por foto extra</label>
+          <div class="currency-input">
+            <span aria-hidden="true">R$</span>
+            <input id="edit-extra-price" type="text" inputmode="decimal" required>
+          </div>
           <button class="btn btn-outline btn-sm" type="submit">Salvar configurações</button>
         </form>
 
@@ -117,6 +123,6 @@
 
   <script src="../../js/selection-config.js?v=20261230b"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
-  <script src="../../js/selection-admin.js?v=20261230c" defer></script>
+  <script src="../../js/selection-admin.js?v=20261230f" defer></script>
 </body>
 </html>
