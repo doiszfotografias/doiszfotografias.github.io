@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dois-z-pwa-v9';
+const CACHE_NAME = 'dois-z-pwa-v10';
 const APP_SHELL = [
   './',
   './portfolio/',
@@ -12,6 +12,7 @@ const APP_SHELL = [
   './js/site.js',
   './js/home.js',
   './js/portfolio.js',
+  './js/image-protection.js',
   './js/selection-config.js',
   './js/selection-client.js',
   './js/selection-admin.js',

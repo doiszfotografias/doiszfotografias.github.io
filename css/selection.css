@@ -231,12 +231,7 @@
 .selection-photo-preview img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s ease;
-}
-
-.selection-photo-preview:hover img {
-  transform: scale(1.035);
+  object-fit: contain;
 }
 
 .selection-photo-content {
@@ -289,27 +284,48 @@
 }
 
 .review-photos {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
   margin: 18px 0 26px;
 }
 
 .review-photo {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
   padding: 10px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
 }
 
-.review-photo img {
-  width: 70px;
-  height: 70px;
-  flex: 0 0 auto;
+.review-photo-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
   border-radius: 6px;
-  object-fit: cover;
+  background: var(--bg-surface-alt);
+  cursor: zoom-in;
+}
+
+.review-photo-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.review-photo-preview:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 3px;
+}
+
+.review-photo-details {
+  min-width: 0;
 }
 
 .review-photo strong {
@@ -369,7 +385,8 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   align-items: center;
   justify-items: center;
-  gap: 16px;
+  row-gap: 32px;
+  column-gap: 16px;
 }
 
 .preview-toolbar {
@@ -417,27 +434,89 @@
 
 .preview-stage {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  grid-template-columns: 48px minmax(0, 1fr) minmax(220px, 280px) 48px;
+  grid-template-areas: "previous image comment next";
+  grid-template-rows: minmax(0, 1fr);
   align-items: center;
   gap: clamp(8px, 2vw, 28px);
   width: min(100%, 1400px);
   height: 100%;
+  min-width: 0;
   min-height: 0;
 }
 
+#preview-previous {
+  grid-area: previous;
+}
+
 .preview-stage img {
+  grid-area: image;
+  display: block;
   justify-self: center;
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   object-fit: contain;
+}
+
+#preview-next {
+  grid-area: next;
+}
+
+.preview-comment-panel {
+  grid-area: comment;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.preview-comment-panel label {
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.preview-comment-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 140px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.24);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+.preview-comment-panel textarea::placeholder {
+  color: rgba(255, 255, 255, 0.62);
 }
 
 .preview-nav {
   width: 48px;
-  height: 64px;
+  height: 48px;
+  padding: 0;
   border-radius: var(--radius-sm);
-  font-size: 3rem;
-  line-height: 1;
+}
+
+.preview-nav svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
 }
 
 .preview-nav:disabled {
@@ -857,13 +936,31 @@
   }
 
   .preview-stage {
-    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    grid-template-areas:
+      "previous image next"
+      "comment comment comment";
+    grid-template-rows: minmax(0, 1fr) auto;
     gap: 6px;
   }
 
+  .photo-preview[open] {
+    row-gap: 16px;
+  }
+
+  .preview-comment-panel {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .preview-comment-panel textarea {
+    min-height: 72px;
+    max-height: 110px;
+  }
+
   .preview-nav {
-    width: 38px;
-    height: 54px;
+    width: 42px;
+    height: 42px;
   }
 
   .selection-toggle {

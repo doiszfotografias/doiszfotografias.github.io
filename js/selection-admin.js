@@ -55,6 +55,17 @@
       .format(cents / 100);
   }
 
+  function photoLabel(photo) {
+    var fileName = typeof photo.original_name === 'string' ? photo.original_name : '';
+    var fileNameOnly = fileName.split(/[\\/]/).pop() || '';
+    var extensionIndex = fileNameOnly.lastIndexOf('.');
+    var nameWithoutExtension = extensionIndex > 0
+      ? fileNameOnly.slice(0, extensionIndex)
+      : fileNameOnly;
+    var numbers = nameWithoutExtension.match(/\d+/g);
+    return 'Foto ' + (numbers ? numbers[numbers.length - 1] : photo.display_order + 1);
+  }
+
   function createAccessCode() {
     var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     var bytes = new Uint8Array(12);
@@ -251,7 +262,7 @@
       var row = document.createElement('div');
       row.className = 'response-comment';
       row.textContent = photo
-        ? 'Foto ' + (photo.display_order + 1) + ': '
+        ? photoLabel(photo) + ': '
           + (selectedComments[photoId] || 'sem comentário individual')
         : 'Foto removida do álbum: ' + (selectedComments[photoId] || 'sem comentário individual');
       container.appendChild(row);

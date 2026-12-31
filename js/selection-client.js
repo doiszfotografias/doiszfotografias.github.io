@@ -12,6 +12,23 @@
   var messageEl = document.getElementById('selection-message');
   var codePanel = document.getElementById('code-panel');
   var albumPanel = document.getElementById('album-panel');
+  var selectionStage = document.getElementById('selection-stage');
+  var reviewPanel = document.getElementById('review');
+
+  document.getElementById('review-selection').addEventListener('click', function () {
+    selectionStage.hidden = true;
+    reviewPanel.hidden = false;
+    showMessage('', '');
+    reviewPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('review-title').focus({ preventScroll: true });
+  });
+
+  document.getElementById('back-to-selection').addEventListener('click', function () {
+    reviewPanel.hidden = true;
+    selectionStage.hidden = false;
+    selectionStage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('review-selection').focus({ preventScroll: true });
+  });
 
   function showMessage(message, type) {
     messageEl.textContent = message;
@@ -104,12 +121,19 @@
     chosen.forEach(function (photo) {
       var item = document.createElement('article');
       item.className = 'review-photo';
+      var preview = document.createElement('button');
+      preview.type = 'button';
+      preview.className = 'review-photo-preview';
+      preview.setAttribute('aria-label', 'Ampliar ' + photoLabel(photo));
       var image = document.createElement('img');
       image.src = photo.url;
       image.alt = photoLabel(photo);
       image.loading = 'lazy';
-      item.appendChild(image);
+      preview.appendChild(image);
+      preview.addEventListener('click', function () { openPreview(photo); });
+      item.appendChild(preview);
       var details = document.createElement('div');
+      details.className = 'review-photo-details';
       var number = document.createElement('strong');
       number.textContent = photoLabel(photo);
       details.appendChild(number);
@@ -148,6 +172,7 @@
     currentPreviewPhoto = photo;
     image.alt = photoLabel(photo);
     image.src = photo.url;
+    document.getElementById('preview-photo-comment').value = photoComments[photo.id] || '';
     document.getElementById('preview-caption').textContent = photoLabel(photo);
     var isSelected = selected.has(photo.id);
     button.textContent = isSelected ? 'Selecionada ✓' : 'Selecionar foto';
@@ -193,6 +218,16 @@
     if (!currentPreviewPhoto) return;
     togglePhoto(currentPreviewPhoto);
     updatePreview(currentPreviewPhoto);
+  });
+
+  document.getElementById('preview-photo-comment').addEventListener('input', function (event) {
+    if (!currentPreviewPhoto) return;
+    var comment = event.target.value;
+    photoComments[currentPreviewPhoto.id] = comment;
+    var card = document.querySelector('[data-photo-id="' + currentPreviewPhoto.id + '"]');
+    var cardComment = card && card.querySelector('.photo-comment textarea');
+    if (cardComment) cardComment.value = comment;
+    renderReviewPhotos();
   });
 
   document.querySelectorAll('input[name="selection-payment-method"]').forEach(function (input) {

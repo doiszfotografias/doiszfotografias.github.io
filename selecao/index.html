@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="../assets/logo-doisz.png">
   <link rel="stylesheet" href="../css/styles.css?v=20261230b">
-  <link rel="stylesheet" href="../css/selection.css?v=20261230j">
+  <link rel="stylesheet" href="../css/selection.css?v=20261231d">
 </head>
 <body class="selection-page">
   <a href="#selection-main" class="skip-link">Pular para o conteúdo principal</a>
@@ -48,19 +48,22 @@
 
       <div id="submitted-notice" class="selection-message is-success" role="status" hidden></div>
 
-      <section class="selection-summary" aria-label="Resumo da seleção">
-        <div><span>Fotos escolhidas</span><strong id="selected-count">0</strong></div>
-        <div><span>Incluídas no pacote</span><strong id="included-count">0 de 0</strong></div>
-        <div><span>Fotos extras</span><strong id="extra-count">0</strong></div>
-        <div class="summary-price"><span>Valor das extras</span><strong id="extra-total">R$ 0,00</strong></div>
-        <a class="btn btn-primary btn-sm" href="#review">Revisar seleção</a>
-      </section>
+      <div id="selection-stage">
+        <section class="selection-summary" aria-label="Resumo da seleção">
+          <div><span>Fotos escolhidas</span><strong id="selected-count">0</strong></div>
+          <div><span>Incluídas no pacote</span><strong id="included-count">0 de 0</strong></div>
+          <div><span>Fotos extras</span><strong id="extra-count">0</strong></div>
+          <div class="summary-price"><span>Valor das extras</span><strong id="extra-total">R$ 0,00</strong></div>
+          <button id="review-selection" class="btn btn-primary btn-sm" type="button">Revisar seleção</button>
+        </section>
 
-      <div id="photo-grid" class="selection-photo-grid"></div>
+        <div id="photo-grid" class="selection-photo-grid"></div>
+      </div>
 
-      <section id="review" class="selection-card review-panel">
+      <section id="review" class="selection-card review-panel" hidden>
+        <button id="back-to-selection" class="btn btn-outline btn-sm" type="button">Voltar para a seleção</button>
         <span class="eyebrow">Etapa final</span>
-        <h2 class="section-title">Revise e envie</h2>
+        <h2 id="review-title" class="section-title" tabindex="-1">Revise e envie</h2>
         <p id="review-count" class="section-lead"></p>
         <div id="review-photos" class="review-photos"></div>
 
@@ -91,11 +94,15 @@
     </div>
     <div class="preview-stage">
       <button id="preview-previous" class="preview-nav" type="button" aria-label="Foto anterior">
-        <span aria-hidden="true">‹</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg>
       </button>
       <img id="preview-image" alt="">
+      <div class="preview-comment-panel">
+        <label for="preview-photo-comment">Comentário desta foto</label>
+        <textarea id="preview-photo-comment" maxlength="1000" rows="5" placeholder="Ex.: prefiro esta em preto e branco."></textarea>
+      </div>
       <button id="preview-next" class="preview-nav" type="button" aria-label="Próxima foto">
-        <span aria-hidden="true">›</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
       </button>
     </div>
     <button id="preview-select" class="btn btn-primary preview-select" type="button" aria-pressed="false"></button>
@@ -142,7 +149,8 @@
 
   <footer class="selection-footer">© 2026 Dois Z Fotografias • Curitiba &amp; Região</footer>
 
+  <script src="../js/image-protection.js?v=20261231a"></script>
   <script src="../js/selection-config.js?v=20261230b"></script>
-  <script src="../js/selection-client.js?v=20261230j"></script>
+  <script src="../js/selection-client.js?v=20261231b"></script>
 </body>
 </html>
