@@ -48,7 +48,7 @@
         </div>
       </div>
 
-      <div class="admin-layout">
+      <div id="album-overview" class="admin-layout">
         <section class="selection-card">
           <h2 class="admin-section-title">Criar álbum</h2>
           <form id="create-album-form" class="selection-form">
@@ -78,22 +78,29 @@
             <h2 id="manage-album-title" class="admin-section-title"></h2>
           </div>
           <div class="album-management-actions">
+            <button id="back-to-albums" class="btn btn-outline btn-sm" type="button">Voltar aos álbuns</button>
             <button id="toggle-publish" class="btn btn-primary btn-sm" type="button"></button>
             <button id="delete-album" class="btn btn-danger btn-sm" type="button">Excluir álbum e fotos</button>
           </div>
         </div>
 
         <form id="settings-form" class="album-settings selection-form">
-          <label for="edit-album-title">Nome do álbum</label>
-          <input id="edit-album-title" maxlength="160" required>
-          <label for="edit-included-photos">Fotos incluídas</label>
-          <input id="edit-included-photos" type="number" min="0" step="1" required>
-          <label for="edit-extra-price">Valor por foto extra</label>
-          <div class="currency-input">
-            <span aria-hidden="true">R$</span>
-            <input id="edit-extra-price" type="text" inputmode="decimal" required>
+          <div class="album-settings-name">
+            <label for="edit-album-title">Nome do álbum</label>
+            <input id="edit-album-title" maxlength="160" required>
           </div>
-          <button class="btn btn-outline btn-sm" type="submit">Salvar configurações</button>
+          <div class="album-settings-field">
+            <label for="edit-included-photos">Fotos incluídas</label>
+            <input id="edit-included-photos" type="number" min="0" step="1" required>
+          </div>
+          <div class="album-settings-field">
+            <label for="edit-extra-price">Valor por foto extra</label>
+            <div class="currency-input">
+              <span aria-hidden="true">R$</span>
+              <input id="edit-extra-price" type="text" inputmode="decimal" required>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" type="submit">Salvar</button>
         </form>
 
         <div id="share-panel" class="share-panel" hidden>

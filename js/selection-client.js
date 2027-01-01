@@ -45,6 +45,16 @@
     return 'https://api.whatsapp.com/send?phone=5541995802399&text=' + encodeURIComponent(message);
   }
 
+  function completionWhatsAppMessage() {
+    var customerName = document.getElementById('customer-name').value.trim();
+    var message = 'Olá! Finalizei a seleção de fotos do álbum "' + album.title + '".';
+    if (customerName) message += ' Nome: ' + customerName + '.';
+    message += ' Selecionei ' + selected.size
+      + (selected.size === 1 ? ' foto' : ' fotos')
+      + ' e enviei meus comentários pelo site.';
+    return message;
+  }
+
   function apiUrl() {
     return config.supabaseUrl.replace(/\/+$/, '') + '/functions/v1/selection-api';
   }
@@ -411,6 +421,9 @@
         photoComments: comments,
         finalComment: document.getElementById('final-comment').value
       });
+      var completionWhatsApp = document.getElementById('selection-completion-whatsapp');
+      completionWhatsApp.href = paymentWhatsAppUrl(completionWhatsAppMessage());
+      completionWhatsApp.hidden = getExtraCount() > 0;
       var notice = document.getElementById('submitted-notice');
       notice.hidden = true;
       notice.textContent = '';

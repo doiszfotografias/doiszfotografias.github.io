@@ -99,7 +99,7 @@
     var width = size === 'full' ? media.width : media.thumbWidth;
     var height = size === 'full' ? media.height : media.thumbHeight;
 
-    if (avifSrc) {
+    if (size !== 'full' && avifSrc) {
       var source = document.createElement('source');
       source.type = 'image/avif';
       source.srcset = avifSrc;
@@ -108,6 +108,13 @@
 
     var img = document.createElement('img');
     img.src = jpgSrc;
+    if (size === 'full' && media.thumbJpg && media.thumbJpg !== jpgSrc) {
+      img.addEventListener('error', function () {
+        if (img.src !== media.thumbJpg) {
+          img.src = media.thumbJpg;
+        }
+      });
+    }
     img.alt = photo.alt || photo.title;
     img.decoding = 'async';
     img.loading = eager ? 'eager' : 'lazy';
@@ -334,13 +341,15 @@
 
           '<div class="form-field">' +
             '<label class="form-label" for="quote-guests">2. Quantidade de pessoas</label>' +
-            '<input type="number" id="quote-guests" class="form-input" min="1" step="1" required placeholder="Ex.: 80">' +
-            '<div class="form-inline-check">' +
-              '<label class="check-label">' +
-                '<input type="checkbox" id="quote-guests-approx">' +
-                '<span>Quantidade aproximada</span>' +
-              '</label>' +
-              '<button type="button" class="info-trigger" id="quote-guests-info-btn" aria-label="Saiba o que significa quantidade aproximada" aria-expanded="false" aria-controls="quote-guests-info-text">i</button>' +
+            '<div class="guest-count-row">' +
+              '<input type="number" id="quote-guests" class="form-input" min="1" step="1" required placeholder="Ex.: 80">' +
+              '<div class="form-inline-check">' +
+                '<label class="check-label">' +
+                  '<input type="checkbox" id="quote-guests-approx">' +
+                  '<span>Quantidade<br>aproximada</span>' +
+                '</label>' +
+                '<button type="button" class="info-trigger" id="quote-guests-info-btn" aria-label="Saiba o que significa quantidade aproximada" aria-expanded="false" aria-controls="quote-guests-info-text">i</button>' +
+              '</div>' +
             '</div>' +
             '<div class="info-popover" id="quote-guests-info-text" hidden>' +
               'Marque <strong>Quantidade aproximada</strong> se você ainda não fechou a lista exata de convidados ou participantes. Uma estimativa já nos ajuda a dimensionar a equipe e os equipamentos ideais.' +
@@ -348,10 +357,9 @@
           '</div>' +
 
           '<div class="form-field">' +
-            '<label class="form-label" for="quote-location">3. Local do evento (pesquisa Google Locais)</label>' +
+            '<label class="form-label" for="quote-location">3. Local do evento</label>' +
             '<div class="location-input-wrap">' +
               '<input type="text" id="quote-location" class="form-input" required autocomplete="off" placeholder="Digite o nome do espaço, rua ou bairro...">' +
-              '<a href="https://www.google.com/maps/search/?api=1&amp;query=Curitiba+PR" target="_blank" rel="noopener" class="location-google-btn" id="quote-google-maps-link" title="Pesquisar local no Google Maps / Google Locais">Google Locais</a>' +
             '</div>' +
             '<ul class="location-suggestions" id="quote-location-suggestions" hidden></ul>' +
           '</div>' +
@@ -416,7 +424,6 @@
     var infoText = modal.querySelector('#quote-guests-info-text');
     var locationInput = modal.querySelector('#quote-location');
     var suggestionsList = modal.querySelector('#quote-location-suggestions');
-    var googleMapsLink = modal.querySelector('#quote-google-maps-link');
     var dateInput = modal.querySelector('#quote-date');
     var startInput = modal.querySelector('#quote-start-time');
     var endInput = modal.querySelector('#quote-end-time');
@@ -479,15 +486,9 @@
       coverageHoursInput.required = !isFull;
     });
 
-    // Pesquisa de locais (Google Places quando chave configurada + busca assistida e link direto Google Locais)
-    function updateGoogleMapsHref(query) {
-      var q = (query || '').trim() || 'Curitiba PR';
-      googleMapsLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-    }
-
+    // Pesquisa de locais
     locationInput.addEventListener('input', function () {
       var val = locationInput.value.trim();
-      updateGoogleMapsHref(val);
 
       if (searchTimer) clearTimeout(searchTimer);
       if (val.length < 3) {
@@ -518,7 +519,6 @@
               btn.textContent = item.display_name;
               btn.addEventListener('click', function () {
                 locationInput.value = item.display_name;
-                updateGoogleMapsHref(item.display_name);
                 suggestionsList.hidden = true;
               });
               li.appendChild(btn);

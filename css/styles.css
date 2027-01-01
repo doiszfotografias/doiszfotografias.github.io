@@ -1759,6 +1759,36 @@ button {
   margin-top: 2px;
 }
 
+.guest-count-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guest-count-row > .form-input {
+  flex: 1 1 340px;
+  max-width: 380px;
+}
+
+.guest-count-row > .form-inline-check {
+  flex: 0 1 auto;
+  margin-top: 0;
+  margin-left: auto;
+}
+
+@media (max-width: 480px) {
+  .guest-count-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .guest-count-row > .form-input,
+  .guest-count-row > .form-inline-check {
+    width: 100%;
+  }
+}
+
 .check-label {
   display: inline-flex;
   align-items: center;
@@ -1811,30 +1841,12 @@ button {
 
 .location-input-wrap {
   display: flex;
-  gap: 8px;
+  width: 100%;
   align-items: stretch;
 }
 
-.location-google-btn {
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface-alt);
-  color: var(--text-title);
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.location-google-btn:hover {
-  border-color: var(--gold-primary);
-  color: var(--gold-primary);
+.location-input-wrap > .form-input {
+  width: 100%;
 }
 
 .location-suggestions {

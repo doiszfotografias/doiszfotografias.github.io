@@ -11,6 +11,7 @@
   var loginPanel = document.getElementById('login-panel');
   var adminPanel = document.getElementById('admin-panel');
   var messageEl = document.getElementById('admin-message');
+  var albumOverview = document.getElementById('album-overview');
   var albumManagement = document.getElementById('album-management');
 
   function showMessage(message, type) {
@@ -147,6 +148,7 @@
     activeAlbum = album;
     renderAlbums();
     showMessage('', '');
+    albumOverview.hidden = true;
     albumManagement.hidden = false;
     document.getElementById('manage-album-title').textContent = album.title;
     document.getElementById('edit-album-title').value = album.title;
@@ -347,6 +349,7 @@
         albumLoadGeneration += 1;
         activeAlbum = null;
         photos = [];
+        albumOverview.hidden = false;
         albumManagement.hidden = true;
       }
       renderAlbums();
@@ -399,11 +402,20 @@
   async function renderApp(user) {
     loginPanel.hidden = true;
     adminPanel.hidden = false;
+    albumOverview.hidden = false;
+    albumManagement.hidden = true;
     document.getElementById('admin-email').textContent = user.email || '';
     await loadAlbums(activeAlbum && activeAlbum.id);
   }
 
   function init() {
+    document.getElementById('back-to-albums').addEventListener('click', function () {
+      albumManagement.hidden = true;
+      albumOverview.hidden = false;
+      showMessage('', '');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
     document.getElementById('login-form').addEventListener('submit', function (event) {
       event.preventDefault();
     });
@@ -443,6 +455,7 @@
         if (result.error) throw result.error;
         loginPanel.hidden = false;
         adminPanel.hidden = true;
+        albumOverview.hidden = false;
         albumManagement.hidden = true;
         activeAlbum = null;
         showMessage('Sessão encerrada.', 'success');

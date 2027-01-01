@@ -652,8 +652,21 @@
 
 .selection-confirmation-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: flex-end;
   margin-top: 24px;
+}
+
+.selection-confirmation-actions > .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+#selection-completion-whatsapp {
+  flex-grow: 2;
 }
 
 .selection-footer {
@@ -761,24 +774,29 @@
 
 .album-settings {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(180px, 1.5fr) repeat(2, minmax(120px, 1fr)) 150px;
   align-items: end;
   gap: 8px 12px;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.album-settings label {
-  grid-row: 1;
+.album-settings-name {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.album-settings > input,
-.album-settings > .currency-input {
-  grid-row: 2;
+.album-settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .album-settings button {
-  grid-row: 3;
+  align-self: end;
+  margin-bottom: 8px;
+  width: 100%;
 }
 
 .share-panel {
@@ -986,13 +1004,12 @@
   }
 
   .album-settings {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 0.8fr)) 110px;
+    gap: 8px;
   }
 
   .album-settings button {
-    align-self: flex-start;
+    width: 100%;
   }
 
   .share-panel,
